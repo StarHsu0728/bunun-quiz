@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>布農族音樂知識大挑戰</title>
+<style>
+  :root{
+    --ink:#1a1210;
+    --deep:#26150f;
+    --night:#141b26;
+    --red:#c0392b;
+    --orange:#e67e22;
+    --gold:#f0c419;
+    --cream:#f7ead5;
+    --teal:#1f6f78;
+    --green:#27ae60;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
+    background:
+      radial-gradient(ellipse at 50% -20%, #3a2a1c 0%, transparent 60%),
+      linear-gradient(180deg,#241812 0%, #17100c 55%, #10131b 100%);
+    color:var(--cream);
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  /* ── 織紋飾帶（布農族菱形織紋）── */
+  .band{width:100%;height:34px;flex:none;}
+  .band svg{display:block;width:100%;height:100%;}
+  /* ── 主容器 ── */
+  .stage{
+    width:min(760px,94vw);
+    margin:18px auto 40px;
+    flex:1;
+  }
+  .card{
+    background:linear-gradient(160deg,#2e1f16 0%, #241811 100%);
+    border:2px solid #6e4a2a;
+    outline:1px solid #3a2818;
+    border-radius:14px;
+    box-shadow:0 10px 40px rgba(0,0,0,.55), inset 0 0 60px rgba(0,0,0,.35);
+    padding:34px 34px 30px;
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before,.card::after{
+    content:"◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆";
+    position:absolute;left:0;right:0;
+    text-align:center;color:rgba(230,126,34,.35);
+    font-size:9px;letter-spacing:6px;overflow:hidden;white-space:nowrap;
+  }
+  .card::before{top:8px;} .card::after{bottom:8px;}
+  h1{
+    font-size:clamp(26px,5vw,40px);
+    text-align:center;color:var(--gold);
+    text-shadow:0 2px 0 #7a4a12, 0 4px 14px rgba(0,0,0,.6);
+    letter-spacing:4px;margin-bottom:6px;
+  }
+  .subtitle{text-align:center;color:#e8b87f;font-size:15px;letter-spacing:2px;margin-bottom:20px;}
+  .intro-art{display:flex;justify-content:center;margin:10px 0 16px;}
+  .intro-text{
+    background:rgba(0,0,0,.28);border:1px dashed #8a5a2e;border-radius:10px;
+    padding:16px 20px;font-size:15px;line-height:1.9;color:#f3dfc0;
+  }
+  .intro-text b{color:var(--gold);}
+  .rules{margin-top:10px;font-size:14px;color:#d9b98c;line-height:1.9;}
+  .rules li{list-style:"▸ ";margin-left:22px;}
+  .btn{
+    display:block;margin:22px auto 4px;
+    background:linear-gradient(180deg,var(--orange),#b95d10);
+    color:#fff;border:none;border-radius:40px;
+    font-size:19px;font-weight:bold;letter-spacing:3px;
+    padding:13px 52px;cursor:pointer;
+    box-shadow:0 4px 0 #7c3f0a, 0 8px 18px rgba(0,0,0,.45);
+    transition:transform .12s, box-shadow .12s;
+    font-family:inherit;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #7c3f0a, 0 12px 22px rgba(0,0,0,.5);}
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #7c3f0a;}
+  .btn.secondary{background:linear-gradient(180deg,var(--teal),#14515a);box-shadow:0 4px 0 #0c343a,0 8px 18px rgba(0,0,0,.45);}
+  .btn.secondary:hover{box-shadow:0 6px 0 #0c343a,0 12px 22px rgba(0,0,0,.5);}
+  /* ── 測驗畫面 ── */
+  .hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+  .hud .qnum{font-size:15px;color:#e8b87f;letter-spacing:1px;}
+  .diamond-track{display:flex;gap:7px;}
+  .dmk{
+    width:16px;height:16px;transform:rotate(45deg);
+    border:2px solid #8a5a2e;background:rgba(0,0,0,.3);
+    transition:background .3s, border-color .3s, box-shadow .3s;
+  }
+  .dmk.ok{background:var(--gold);border-color:var(--gold);box-shadow:0 0 8px rgba(240,196,25,.8);}
+  .dmk.bad{background:var(--red);border-color:var(--red);box-shadow:0 0 8px rgba(192,57,43,.8);}
+  .qtext{
+    font-size:clamp(17px,2.8vw,21px);line-height:1.8;font-weight:bold;
+    color:#fff4e0;background:rgba(0,0,0,.25);
+    border-left:5px solid var(--orange);border-radius:6px;
+    padding:16px 18px;margin-bottom:18px;
+  }
+  .opts{display:grid;gap:12px;}
+  .opt{
+    text-align:left;font-size:16px;line-height:1.6;font-family:inherit;
+    background:linear-gradient(180deg,#3a291c,#31210f00), rgba(58,41,28,.9);
+    color:var(--cream);
+    border:2px solid #6e4a2a;border-radius:10px;
+    padding:13px 16px 13px 14px;cursor:pointer;
+    display:flex;align-items:center;gap:12px;
+    transition:border-color .15s, background .15s, transform .1s;
+  }
+  .opt .tag{
+    flex:none;width:30px;height:30px;transform:rotate(45deg);
+    border:2px solid var(--orange);display:flex;align-items:center;justify-content:center;
+    color:var(--gold);font-weight:bold;font-size:14px;background:rgba(0,0,0,.3);
+  }
+  .opt .tag span{transform:rotate(-45deg);}
+  .opt:hover:not(:disabled){border-color:var(--gold);background:rgba(90,60,30,.9);transform:translateX(4px);}
+  .opt:disabled{cursor:default;opacity:.75;}
+  .opt.correct{border-color:var(--green);background:rgba(39,174,96,.22);opacity:1;}
+  .opt.correct .tag{border-color:var(--green);color:#7bed9f;}
+  .opt.wrong{border-color:var(--red);background:rgba(192,57,43,.25);opacity:1;}
+  .opt.wrong .tag{border-color:var(--red);color:#ff8f7f;}
+  .feedback{
+    margin-top:16px;border-radius:10px;padding:14px 16px;font-size:15px;line-height:1.8;display:none;
+  }
+  .feedback.show{display:block;animation:fadeup .35s ease;}
+  .feedback.good{background:rgba(39,174,96,.15);border:1px solid var(--green);color:#c8f7d8;}
+  .feedback.bad{background:rgba(192,57,43,.15);border:1px solid var(--red);color:#ffd9d0;}
+  .feedback b{color:var(--gold);}
+  @keyframes fadeup{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  /* ── 結果畫面 ── */
+  .result-title{font-size:clamp(24px,4.5vw,34px);text-align:center;letter-spacing:5px;margin:6px 0 4px;}
+  .result-sub{text-align:center;font-size:16px;line-height:2;color:#f3dfc0;margin-bottom:8px;}
+  .win .result-title{color:var(--gold);text-shadow:0 0 18px rgba(240,196,25,.6);}
+  .lose .result-title{color:#ff9d6f;text-shadow:0 0 18px rgba(230,126,34,.5);}
+  .art-wrap{display:flex;justify-content:center;margin:8px 0 6px;}
+  .blessing{
+    text-align:center;font-size:15px;line-height:2;color:#ffe9bd;
+    background:rgba(0,0,0,.3);border:1px dashed #a2712f;border-radius:10px;
+    padding:14px 20px;margin:12px auto;max-width:560px;
+  }
+  .review{margin:14px 0 4px;}
+  .review h3{color:#ff b;color:#ffc48a;font-size:16px;margin-bottom:8px;letter-spacing:1px;}
+  .review .item{
+    background:rgba(0,0,0,.28);border:1px solid #5c3d22;border-radius:8px;
+    padding:10px 14px;margin-bottom:8px;font-size:14px;line-height:1.8;
+  }
+  .review .item .q{color:#ffd9b0;font-weight:bold;}
+  .review .item .a{color:#a8e6bf;}
+  /* 百步蛇發光動畫 */
+  @keyframes glowPulse{0%,100%{filter:drop-shadow(0 0 6px rgba(240,196,25,.35));}50%{filter:drop-shadow(0 0 22px rgba(240,196,25,.85));}}
+  .snake-art{animation:glowPulse 2.8s ease-in-out infinite;}
+  @keyframes ringSpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+  .totem-ring{transform-origin:210px 210px;animation:ringSpin 40s linear infinite;}
+  /* 狼煙動畫 */
+  @keyframes smokeRise{
+    0%{transform:translateY(0) scale(.55);opacity:0;}
+    12%{opacity:.75;}
+    80%{opacity:.28;}
+    100%{transform:translateY(-330px) scale(2.1);opacity:0;}
+  }
+  .smoke{transform-box:fill-box;transform-origin:center;animation:smokeRise 5.5s linear infinite;}
+  @keyframes flame{0%,100%{transform:scaleY(1);}50%{transform:scaleY(1.28) scaleX(.9);}}
+  .flame{transform-box:fill-box;transform-origin:center bottom;animation:flame .55s ease-in-out infinite;}
+  @keyframes starTwinkle{0%,100%{opacity:.9;}50%{opacity:.2;}}
+  .star{animation:starTwinkle 2.6s ease-in-out infinite;}
+  .hidden{display:none !important;}
+  footer{font-size:12px;color:#9a7a55;text-align:center;margin:0 0 14px;line-height:1.8;padding:0 12px;}
+</style>
+</head>
+<body>
+
+<!-- 上方織紋飾帶 -->
+<div class="band"><svg preserveAspectRatio="none" viewBox="0 0 1200 34">
+  <defs>
+    <pattern id="weave" width="40" height="34" patternUnits="userSpaceOnUse">
+      <rect width="40" height="34" fill="#1c110a"/>
+      <path d="M20 3 L36 17 L20 31 L4 17 Z" fill="#c0392b"/>
+      <path d="M20 8 L31 17 L20 26 L9 17 Z" fill="#e67e22"/>
+      <path d="M20 12 L26 17 L20 22 L14 17 Z" fill="#f0c419"/>
+      <path d="M0 0 L6 0 L0 6 Z M40 0 L34 0 L40 6 Z M0 34 L6 34 L0 28 Z M40 34 L34 34 L40 28 Z" fill="#f7ead5"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="34" fill="url(#weave)"/>
+</svg></div>
+
+<div class="stage">
+
+  <!-- ═══ 開始畫面 ═══ -->
+  <div id="screen-start" class="card">
+    <h1>布農族音樂知識大挑戰</h1>
+    <div class="subtitle">Bunun ‧ 聆聽山林與祖靈的歌聲</div>
+    <div class="intro-art">
+      <svg width="300" height="110" viewBox="0 0 300 110">
+        <!-- 群山 -->
+        <path d="M0 100 L60 38 L95 72 L150 15 L205 72 L240 38 L300 100 Z" fill="#3d2b1c" stroke="#8a5a2e" stroke-width="2"/>
+        <path d="M150 15 L150 100" stroke="#8a5a2e" stroke-width="1" opacity=".4"/>
+        <!-- 太陽/月亮 -->
+        <circle cx="252" cy="24" r="13" fill="#f0c419" opacity=".9"/>
+        <!-- 八部合音聲波 -->
+        <path d="M20 100 Q45 88 70 100 T120 100 T170 100 T220 100 T270 100" stroke="#e67e22" stroke-width="2.5" fill="none" opacity=".8"/>
+        <path d="M35 106 Q60 96 85 106 T135 106 T185 106 T235 106" stroke="#c0392b" stroke-width="2" fill="none" opacity=".7"/>
+        <!-- 小米穗 -->
+        <g stroke="#f0c419" stroke-width="2" fill="none" opacity=".85">
+          <path d="M30 98 Q28 78 34 62"/><circle cx="34" cy="60" r="3" fill="#f0c419"/>
+          <circle cx="30" cy="68" r="2.5" fill="#f0c419"/><circle cx="38" cy="68" r="2.5" fill="#f0c419"/>
+        </g>
+      </svg>
+    </div>
+    <div class="intro-text">
+      布農族（Bunun）住在台灣的高山之上，以震撼世界的 <b>Pasibutbut（祈禱小米豐收歌，俗稱八部合音）</b> 聞名。
+      歌聲裡有狩獵的勇氣、織布的溫柔，也有向天地祖靈的祈願。<br>
+      現在，請你走進部落，接受<b>祖靈的十道試煉</b>！
+    </div>
+    <ul class="rules">
+      <li>題庫共 51 題，每次隨機抽出 <b style="color:#f0c419">10 題</b>。</li>
+      <li>全部答對＝通過試煉，獲得 <b style="color:#f0c419">百步蛇圖騰</b>——祖靈的祝福！</li>
+      <li>只要答錯一題，就要升起 <b style="color:#f0c419">狼煙</b>，祈求祖靈的啟示後再來挑戰。</li>
+    </ul>
+    <button class="btn" onclick="startGame()">開始試煉 ▶</button>
+  </div>
+
+  <!-- ═══ 答題畫面 ═══ -->
+  <div id="screen-quiz" class="card hidden">
+    <div class="hud">
+      <div class="qnum" id="qnum">第 1 題 / 10</div>
+      <div class="diamond-track" id="track"></div>
+    </div>
+    <div class="qtext" id="qtext"></div>
+    <div class="opts" id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn hidden" id="nextBtn" onclick="nextQuestion()">下一題 ▶</button>
+  </div>
+
+  <!-- ═══ 過關：百步蛇圖騰 ═══ -->
+  <div id="screen-win" class="card win hidden">
+    <div class="result-title">✦ 試煉通過 ✦</div>
+    <div class="result-sub">十題全對！祖靈 hanitu 微笑了。</div>
+    <div class="art-wrap">
+      <svg class="snake-art" width="min(420px,88vw)" viewBox="0 0 420 420">
+        <!-- 外環：菱形圖騰環 -->
+        <g class="totem-ring">
+          <circle cx="210" cy="210" r="192" fill="none" stroke="#8a5a2e" stroke-width="3"/>
+          <circle cx="210" cy="210" r="168" fill="none" stroke="#8a5a2e" stroke-width="2"/>
+          <g id="ringDiamonds"></g>
+        </g>
+        <!-- 內圈底 -->
+        <circle cx="210" cy="210" r="150" fill="#1c110a" stroke="#c0392b" stroke-width="4"/>
+        <circle cx="210" cy="210" r="140" fill="none" stroke="#e67e22" stroke-width="2" stroke-dasharray="6 6"/>
+        <!-- 百步蛇（kaviaz，布農族的朋友）盤繞 -->
+        <g stroke-linecap="round" fill="none">
+          <!-- 蛇身底色 -->
+          <path id="snakePath" d="M 96 268 C 60 210 110 128 210 128 C 310 128 358 208 316 262 C 282 306 180 310 152 268 C 128 232 168 196 212 200 C 252 204 268 236 246 254"
+                stroke="#3d2b1c" stroke-width="34"/>
+          <!-- 白色三角斑帶（百步蛇背紋） -->
+          <path d="M 96 268 C 60 210 110 128 210 128 C 310 128 358 208 316 262 C 282 306 180 310 152 268 C 128 232 168 196 212 200 C 252 204 268 236 246 254"
+                stroke="#f7ead5" stroke-width="24" stroke-dasharray="14 20"/>
+          <!-- 紅棕菱斑 -->
+          <path d="M 96 268 C 60 210 110 128 210 128 C 310 128 358 208 316 262 C 282 306 180 310 152 268 C 128 232 168 196 212 200 C 252 204 268 236 246 254"
+                stroke="#c0392b" stroke-width="13" stroke-dasharray="10 24" stroke-dashoffset="-7"/>
+          <!-- 金色中線 -->
+          <path d="M 96 268 C 60 210 110 128 210 128 C 310 128 358 208 316 262 C 282 306 180 310 152 268 C 128 232 168 196 212 200 C 252 204 268 236 246 254"
+                stroke="#f0c419" stroke-width="3" stroke-dasharray="4 14" opacity=".9"/>
+        </g>
+        <!-- 蛇尾尖 -->
+        <path d="M 96 268 L 84 292 L 104 284 Z" fill="#3d2b1c"/>
+        <!-- 蛇頭（三角形，百步蛇特徵） -->
+        <g>
+          <path d="M 246 254 L 292 238 L 288 282 Z" fill="#3d2b1c" stroke="#f7ead5" stroke-width="3"/>
+          <path d="M 258 256 L 278 249 L 276 268 Z" fill="#c0392b"/>
+          <circle cx="266" cy="251" r="4" fill="#f0c419"/>
+          <circle cx="267.5" cy="250" r="1.6" fill="#1a1210"/>
+          <!-- 吐信 -->
+          <path d="M 290 260 q 14 2 18 -4 M 290 260 q 12 8 20 8" stroke="#ff6b4a" stroke-width="2.5" fill="none"/>
+        </g>
+        <!-- 中央祖靈之眼 -->
+        <g>
+          <path d="M210 236 L226 252 L210 268 L194 252 Z" fill="#f0c419" opacity=".95"/>
+          <path d="M210 243 L219 252 L210 261 L201 252 Z" fill="#c0392b"/>
+          <circle cx="210" cy="252" r="3" fill="#f7ead5"/>
+        </g>
+      </svg>
+    </div>
+    <div class="blessing">
+      🐍 <b style="color:#f0c419">百步蛇 kaviaz</b> 在布農族傳說中是族人的「朋友」，
+      族人向牠借來美麗的花紋，織進衣裳、刻進圖騰。<br>
+      牠現在盤繞守護著你——<b style="color:#f0c419">你已獲得祖靈的祝福！</b><br>
+      <span id="win-score"></span>
+    </div>
+    <button class="btn" onclick="startGame()">再次挑戰 ▶</button>
+    <button class="btn secondary" onclick="goHome()">回到部落入口</button>
+  </div>
+
+  <!-- ═══ 未過關：狼煙 ═══ -->
+  <div id="screen-lose" class="card lose hidden">
+    <div class="result-title">狼煙升起⋯⋯</div>
+    <div class="result-sub" id="lose-score"></div>
+    <div class="art-wrap">
+      <svg width="min(420px,88vw)" viewBox="0 0 420 380">
+        <defs>
+          <clipPath id="skyClip"><rect x="0" y="0" width="420" height="380" rx="12"/></clipPath>
+        </defs>
+        <g clip-path="url(#skyClip)">
+          <!-- 夜空 -->
+          <rect width="420" height="380" fill="#10131b"/>
+          <circle cx="340" cy="60" r="26" fill="#f7ead5" opacity=".9"/>
+          <circle cx="330" cy="52" r="24" fill="#10131b"/>
+          <g fill="#f7ead5">
+            <circle class="star" cx="60" cy="50" r="2"/>
+            <circle class="star" cx="130" cy="90" r="1.6" style="animation-delay:.7s"/>
+            <circle class="star" cx="250" cy="40" r="2" style="animation-delay:1.2s"/>
+            <circle class="star" cx="390" cy="140" r="1.6" style="animation-delay:.4s"/>
+            <circle class="star" cx="30" cy="150" r="1.6" style="animation-delay:1.7s"/>
+            <circle class="star" cx="200" cy="70" r="1.4" style="animation-delay:2s"/>
+          </g>
+          <!-- 遠山 -->
+          <path d="M0 300 L90 190 L160 260 L240 170 L320 255 L420 185 L420 380 L0 380 Z" fill="#1c1710"/>
+          <path d="M0 330 L70 250 L150 320 L230 240 L330 320 L420 260 L420 380 L0 380 Z" fill="#241812"/>
+          <!-- 狼煙（三柱） -->
+          <g>
+            <ellipse class="smoke" cx="210" cy="285" rx="16" ry="20" fill="#cfc4b2" opacity=".6"/>
+            <ellipse class="smoke" cx="204" cy="285" rx="13" ry="17" fill="#e8dfcf" opacity=".5" style="animation-delay:1.4s"/>
+            <ellipse class="smoke" cx="216" cy="285" rx="14" ry="18" fill="#b8ab96" opacity=".55" style="animation-delay:2.8s"/>
+            <ellipse class="smoke" cx="210" cy="285" rx="12" ry="16" fill="#e8dfcf" opacity=".5" style="animation-delay:4.2s"/>
+          </g>
+          <!-- 火堆 -->
+          <g>
+            <path class="flame" d="M210 300 C 196 284 202 268 210 256 C 218 268 224 284 210 300" fill="#e67e22"/>
+            <path class="flame" d="M210 300 C 201 289 205 277 210 269 C 215 277 219 289 210 300" fill="#f0c419" style="animation-delay:.2s"/>
+            <circle cx="210" cy="299" r="7" fill="#ffef9e"/>
+          </g>
+          <!-- 柴薪 -->
+          <g stroke="#5c3d22" stroke-width="7" stroke-linecap="round">
+            <path d="M186 308 L234 300"/><path d="M188 300 L232 309"/>
+          </g>
+          <!-- 火光 -->
+          <ellipse cx="210" cy="306" rx="60" ry="14" fill="#e67e22" opacity=".18"/>
+        </g>
+        <rect x="1" y="1" width="418" height="378" rx="12" fill="none" stroke="#6e4a2a" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="blessing">
+      🔥 在高山之巔，布農族人升起狼煙向遠方傳訊。<br>
+      這次試煉尚未通過，狼煙已代你 <b style="color:#f0c419">祈求祖靈的啟示</b>——<br>
+      看看下面的提示，記住祖先的智慧，再回來挑戰吧！
+    </div>
+    <div class="review" id="review"></div>
+    <button class="btn" onclick="startGame()">重新挑戰 ▶</button>
+    <button class="btn secondary" onclick="goHome()">回到部落入口</button>
+  </div>
+
+</div>
+
+<footer>
+  題目取材：王晟維《布農族音樂在現代流行音樂中的融合與應用》第二章第二節〈布農族音樂的特徵與特色〉（輔仁大學音樂研究所碩士論文，2025）<br>
+  適用對象：國中學生 ‧ 原住民族文化教育
+</footer>
+
+<!-- 下方織紋飾帶 -->
+<div class="band"><svg preserveAspectRatio="none" viewBox="0 0 1200 34"><rect width="1200" height="34" fill="url(#weave)"/></svg></div>
+
+<script>
+/* ═══════════ 題庫（50 題，取材自論文 2-2 節）═══════════ */
+const BANK = [
+ {q:"布農族在台灣眾多原住民族中，以哪一種歌唱方式聞名於世？",
+  o:["複音歌唱（多聲部歌唱）","獨唱","說唱饒舌","口簧琴伴唱"],a:0,
+  e:"布農族以特殊的「複音歌唱」(Polyphonic Singing) 聞名於世，指多聲部的歌唱方式。"},
+ {q:"「功能性音樂」(functional music) 指的是什麼樣的音樂？",
+  o:["具有特定社會或文化用途、與日常生活結合的音樂","只在音樂廳演出的音樂","專門用來跳舞的音樂","由專業歌手演唱的音樂"],a:0,
+  e:"功能性音樂常見於儀式、勞動、療癒等情境，與日常生活密切結合，原住民族傳統音樂幾乎都屬此類。"},
+ {q:"論文依「演唱方式」將布農族歌謠歸納為幾種類型？",
+  o:["五種","三種","七種","九種"],a:0,
+  e:"五種類型：獨唱、朗誦式的領唱與應答、呼喊式唱法、齊唱合唱、複音合唱。"},
+ {q:"下列哪一項「不是」論文歸納的布農族歌謠演唱類型？",
+  o:["樂器獨奏","獨唱","呼喊式唱法","複音合唱"],a:0,
+  e:"五種類型都是「演唱」方式：獨唱、朗誦式領唱與應答、呼喊式唱法、齊唱合唱、複音合唱，不包含樂器獨奏。"},
+ {q:"〈祈禱小米豐收歌〉的布農語名稱是什麼？",
+  o:["Pasibutbut","Malastapang","Kahaningu","Mis av kahuzas"],a:0,
+  e:"〈祈禱小米豐收歌〉布農語稱 Pasibutbut，俗稱「八部合音」。"},
+ {q:"〈祈禱小米豐收歌〉Pasibutbut 因複音層疊的聲響效果，一般被稱為什麼？",
+  o:["八部合音","四季紅","高山青","豐年祭之歌"],a:0,
+  e:"Pasibutbut 因複音層疊的聲響效果，被稱為「八部合音」。"},
+ {q:"研究分析顯示，Pasibutbut 的複音結構與哪一種複音類型近似？",
+  o:["疊瓦式複音 (Overlapping Polyphony)","平行式唱法","打嗝式唱法","對位唱法"],a:0,
+  e:"布農族〈祈禱小米豐收歌〉的複音結構與「疊瓦式複音」(Overlapping Polyphony) 近似。"},
+ {q:"「疊瓦式複音」的名稱由來，是因為聲部交錯重疊像什麼？",
+  o:["屋頂上瓦片的排列","河裡的鵝卵石","織布機的梭子","山巒的稜線"],a:0,
+  e:"不同聲部的旋律交錯重疊，類似屋頂上的瓦片排列，聲部不會同時進入或結束，而是漸進式交錯。"},
+ {q:"法國出版的有聲書《世界的聲音》(Les Voix du Monde) 將複音音樂大致區分為幾種類型？",
+  o:["九種","三種","五種","十二種"],a:0,
+  e:"《世界的聲音》依音樂織度與聲部結構，將複音音樂區分為九種類型。"},
+ {q:"Pasibutbut 通常由幾名演唱者組成？",
+  o:["8 至 12 名","2 至 3 名","50 名以上","恰好 8 名"],a:0,
+  e:"通常由 8 至 12 名演唱者組成——過少無法形成厚重聲響，過多則影響相互聆聽的準確性。"},
+ {q:"Pasibutbut 的聲部架構共分為幾個聲部？",
+  o:["四個聲部","八個聲部","兩個聲部","六個聲部"],a:0,
+  e:"雖俗稱「八部合音」，實際上是四聲部層層相疊的疊瓦式複音結構。"},
+ {q:"Pasibutbut 第一聲部「mahosgnas」的意思是什麼？",
+  o:["細又高","低沉蒼老","單獨一個","平常普通"],a:0,
+  e:"mahosgnas 意思是「細又高」，專指最高的領唱聲部。"},
+ {q:"Pasibutbut 的第一聲部為什麼至少需要三人輪替演唱？",
+  o:["旋律從頭到尾不間斷，需輪流換氣","因為要跳舞","一人唱高音、一人唱低音、一人打拍子","傳統規定必須三兄弟一起唱"],a:0,
+  e:"第一聲部不斷緩慢上行、從頭到尾不間斷，因此至少需要三人輪替換氣，確保旋律連續。"},
+ {q:"Pasibutbut 演唱接近尾聲時，第一聲部會用「四度上行」作結束信號，這個信號叫什麼？",
+  o:["mashal（作記號）","mabonbon","lamaindu","kaviaz"],a:0,
+  e:"結束信號稱作 mashal，意思是「作記號」，以四度上行的方式表現。"},
+ {q:"Pasibutbut 第二聲部「mancini」名稱的意思是什麼？",
+  o:["單獨一個","一群人","最大聲","最年長"],a:0,
+  e:"mancini 來自「單獨一個」的意思，因為這個聲部只能由一個人演唱。"},
+ {q:"Pasibutbut 的第二聲部（主導聲部）可以由幾個人演唱？",
+  o:["只能一人","至少三人","越多越好","男女各一人"],a:0,
+  e:"第二聲部是主導聲部，負責引導整體合音結構，並且只能由一人演唱。"},
+ {q:"聲部名稱「lamaindu」的意思是什麼？",
+  o:["平常的、普通的","神聖的","最困難的","領導者"],a:0,
+  e:"lamaindu 意思是「平常的」或「普通的」，演唱難度較低。"},
+ {q:"初學 Pasibutbut 的人，通常會從哪個聲部開始學習？",
+  o:["lamaindu（難度較低的聲部）","mahosgnas（最高音領唱）","mancini（主導聲部）","不能學，只有耆老能唱"],a:0,
+  e:"lamaindu 相較其他聲部難度較低，適合新手，熟悉合音方式後再挑戰更高難度的聲部。"},
+ {q:"聲部名稱「mabonbon」主要負責什麼？",
+  o:["低音的部分","最高音領唱","吹奏樂器","打節拍"],a:0,
+  e:"mabonbon 主要負責低音的部分，是整體合音的支撐。"},
+ {q:"「madaignan」是用來形容 Pasibutbut 低音聲部的什麼特質？",
+  o:["蒼老的音色","清脆的童聲","急促的節奏","顫抖的尾音"],a:0,
+  e:"madaignan 是形容詞，用來形容 Pasibutbut 低音聲部的「蒼老」音色。"},
+ {q:"Pasibutbut 的第四聲部要確保整首歌最後以什麼音程結束，達成和諧聲響？",
+  o:["完全五度","小二度","增四度","完全八度"],a:0,
+  e:"第四聲部是整體合音的支撐，確保最後能以「完全五度」結束，達成和諧聲響。"},
+ {q:"演唱 Pasibutbut 時使用的母音，下列何者是論文提到的例子？",
+  o:["U-E-E-U","A-B-C-D","Do-Re-Mi","La-La-La"],a:0,
+  e:"不同部落使用的發聲母音略有不同，如「U-E-E-U」或「U-I-U-O」，喉部發聲方式使母音略帶泛音共鳴。"},
+ {q:"Pasibutbut 演唱到第幾次循環時，第一聲部會突然高唱，提醒大家即將進入尾聲？",
+  o:["第七次","第一次","第三次","第十二次"],a:0,
+  e:"到了第七次循環，第一聲部會突然高唱提醒演唱者即將進入尾聲。"},
+ {q:"Pasibutbut 整場演唱在第幾次循環、由哪個聲部發出最後的音正式結束？",
+  o:["第九次循環，mancini 發出最後的「E」音","第五次循環，mabonbon 發出「U」音","第三次循環，全體大喊","第十次循環，領唱者吹口哨"],a:0,
+  e:"在第九次循環時，mancini 發出最後的「E」音，整場演唱正式結束。"},
+ {q:"Pasibutbut 演唱時，多聲部共鳴會產生什麼，使整體聲響更立體飽滿？",
+  o:["泛音","回音","電子音效","鼓聲"],a:0,
+  e:"每個聲部在共鳴時產生額外的「泛音」，使整體聲響更加立體飽滿。"},
+ {q:"Pasibutbut 每次循環開始前，第一聲部會怎麼做，推動合音層次上升？",
+  o:["稍微升高半音","降低八度","停止歌唱","拍手三下"],a:0,
+  e:"當第二次循環開始前，第一聲部會稍微升高半音，推動合音層次上升。"},
+ {q:"受訪的布農族長輩表示，部落裡其實用什麼名稱稱呼「八部合音」這首歌？",
+  o:["Pasibutbut","就叫八部合音","豐收之歌","天籟之音"],a:0,
+  e:"長輩表示部落中從未以「八部合音」稱呼，而是統稱〈Pasibutbut〉——「八部合音」是外界的稱呼。"},
+ {q:"長輩提到，現在實際演唱 Pasibutbut 的人數會依場合調整，甚至可多達幾人？",
+  o:["20 人","100 人","5 人","一定只有 8 人"],a:0,
+  e:"雖然研究常說 8 至 12 人，但長輩表示會依場合調整，目前可見多達 20 人一同演唱的情況。"},
+ {q:"對布農族人而言，Pasibutbut 是向誰祈願的重要儀式歌謠？",
+  o:["天地與祖靈","觀光客","鄰近部落","動物之神"],a:0,
+  e:"Pasibutbut 具有極高的神聖性，是族人向天地與祖靈祈願的重要儀式之一。"},
+ {q:"長輩回憶，父親教唱 Pasibutbut 時特別強調什麼？",
+  o:["專注與尊重，任何錯誤都被視為對儀式的不敬","唱得越大聲越好","要邊唱邊跳舞","要背熟歌詞的中文翻譯"],a:0,
+  e:"因 Pasibutbut 在族群儀式中的神聖地位，教唱時特別強調專注與尊重，任何錯誤都被視為對儀式的不敬。"},
+ {q:"〈採李歌〉屬於哪一種演唱形式？",
+  o:["獨唱","複音合唱","呼喊式唱法","領唱與應答"],a:0,
+  e:"〈採李歌〉是童謠，具單聲部特徵，主要由獨唱者詮釋。"},
+ {q:"童謠〈採李歌〉中，孩童在李子園裡發現什麼而嚇得落荒而逃？",
+  o:["一條蛇","一隻黑熊","一位巫師","一隻老鷹"],a:0,
+  e:"孩童正想撿拾落地的李子，卻突然發現一條響尾蛇，嚇得驚慌失措、落荒而逃。"},
+ {q:"布農族的兒歌與部分生活歌謠，旋律結構多由哪三個音組成？",
+  o:["Do、Mi、Sol","Do、Re、Mi","Mi、Fa、Si","La、Si、Do"],a:0,
+  e:"布農族兒歌與部分生活歌謠常以獨唱表現，旋律結構多由 Do、Mi、Sol 組成。"},
+ {q:"〈採李歌〉每個樂句的結尾都設有休止符，作用是什麼？",
+  o:["形成自然的呼吸點，讓演唱者稍作停頓","表示歌曲結束","讓觀眾拍手","等待樂器演奏"],a:0,
+  e:"樂句結尾的休止符形成自然的呼吸點，使演唱者能在段落間稍作停頓，增強演唱的穩定性。"},
+ {q:"〈採李歌〉旋律「音域窄、重複性高、易於記憶傳唱」，這正符合哪一種音樂的特點？",
+  o:["口傳音樂","電子音樂","歌劇","進行曲"],a:0,
+  e:"小範圍音程、高重複性使旋律易於記憶與傳唱，符合「口傳音樂」的特點。"},
+ {q:"布農族長者回憶：小時候學歌謠時，大多是什麼方式？",
+  o:["聽到旋律就跟著哼，多人一起唱，自然而然記憶傳唱","看五線譜學習","參加歌唱補習班","用錄音機反覆聽"],a:0,
+  e:"長者表示當時學歌是聽到旋律就跟著哼、多人合唱，依循旋律與語意自然記憶，不特別強調歌名或分類。"},
+ {q:"〈敘述寂寞之歌〉、〈敘述關懷之歌〉屬於哪一種演唱類型？",
+  o:["朗誦式的領唱與應答","獨唱","呼喊式唱法","複音合唱"],a:0,
+  e:"這類歌曲由領唱者似說似唱地傾訴，族人以合唱回應，屬「朗誦式的領唱與應答」。"},
+ {q:"布農族人多在什麼場合演唱〈敘述關懷之歌〉，抒發內心情感？",
+  o:["親友聚會、飲酒之際","打獵途中","上學途中","比賽舞台上"],a:0,
+  e:"布農族性格內斂，唯有親友聚會、酒酣耳熱之際，才將內心苦悶與情感傾訴而出。"},
+ {q:"「吟誦調 (recitativo)」是什麼樣的表達方式？",
+  o:["介於說話與歌唱之間、似說似唱","完全用喊的","只用樂器演奏","無聲的手語"],a:0,
+  e:"吟誦調介於說話與歌唱之間，以語言的自然語調與節奏為基礎，似說似唱。"},
+ {q:"〈敘述寂寞之歌〉中，領唱者傾訴情感時，在場的族人會怎麼做？",
+  o:["以合唱回應，用歌聲表達安慰與支持","安靜離開","蒙住耳朵","大聲喝止"],a:0,
+  e:"領唱者傾訴心聲，族人以合唱回應表達慰藉與支持，成為族人間深刻的情感聯繫。"},
+ {q:"〈問答歌〉中，是由誰發問、誰回答？",
+  o:["孩童發問，舅舅回答","媽媽發問，爸爸回答","獵人發問，巫師回答","老師發問，學生回答"],a:0,
+  e:"歌曲透過一問一答層層遞進：由孩童發問，舅舅依序回答。"},
+ {q:"〈問答歌〉的內容層層遞進：取擦槍油→擦槍→射山羌→給母親吃→織布，最後織出的布料是要做什麼？",
+  o:["給孩子們做衣服，抵禦寒冷","拿去市場賣","送給頭目","做成船帆"],a:0,
+  e:"最後，織出的布料是為了給孩子們製作衣物，以抵禦寒冷的天氣。"},
+ {q:"〈問答歌〉的演唱中，男聲與女聲通常怎麼分工？",
+  o:["男聲唱問句，女聲唱答句","女聲唱問句，男聲唱答句","男女一起唱同一句","男聲唱歌，女聲跳舞"],a:0,
+  e:"男聲通常演唱問句，女聲負責答句，形成對話式的音樂結構。"},
+ {q:"呼喊式唱法主要運用在哪些場合？",
+  o:["狩獵、戰功報告、召喚與訊息傳遞","哄小孩睡覺","織布與炊事","下棋娛樂"],a:0,
+  e:"呼喊式唱法高亢、穿透力強，主要用於狩獵、戰功報告、召喚與重要訊息傳遞。"},
+ {q:"呼喊式唱法的聲音特徵，下列何者正確？",
+  o:["音域開闊、音程跳躍大，能在山林間遠距離傳遞","輕柔細語、只能近距離聽見","完全沒有節奏","一定要用假音"],a:0,
+  e:"其特徵是音域開闊、音程跳躍大，透過胸腔與喉部共鳴使音色厚實響亮，能在山林間遠距離傳遞。"},
+ {q:"〈報戰功〉是布農族獵人在什麼時候唱的歌謠？",
+  o:["狩獵成功後，向族人宣告戰功","出發打獵前祈福","睡覺前","族人生病時"],a:0,
+  e:"獵人狩獵成功後，站在部落入口或廣場中央，以呼喊式唱法高聲吟唱狩獵成果。"},
+ {q:"〈報戰功〉開始時，領唱者以什麼呼喊聲開場？",
+  o:["HU HU HO","LA LA LA","咚咚鏘","嗚拉拉"],a:0,
+  e:"領唱者以「HU HU HO」的呼喊聲開始，眾人隨即覆誦。"},
+ {q:"〈報戰功〉的歌詞有什麼特色？",
+  o:["即興創作，依當次實際獵物內容當場演唱","歌詞千年不變","必須用中文演唱","只有一個字"],a:0,
+  e:"歌詞多為即興創作，須依當下情境如實演唱——每戶獵物不同，歌詞內容與長度也隨之改變。"},
+ {q:"布農族的「合唱」是怎麼分聲部的？",
+  o:["依演唱者的自然音域分聲部，自由但和諧","由指揮指定固定聲部","抽籤決定","按年齡大小排"],a:0,
+  e:"布農族合唱不受固定和聲規則限制，依演唱者自然音域分聲部，形成自由但和諧的合音結構。"},
+ {q:"〈飲酒歌〉的歌詞是由什麼組成的？",
+  o:["無特定語義的虛詞音節","完整的故事歌詞","數字","中文成語"],a:0,
+  e:"〈飲酒歌〉歌詞以無特定語義的虛詞音節組成，節奏自由流動、曲式靈活。"},
+ {q:"郡社群與巒社群演唱〈飲酒歌〉常用的三段式結構順序是？",
+  o:["男性領唱→女性領唱→回到男性","女性領唱→男性領唱→回到女性","兒童領唱→老人領唱→全體","全體→獨唱→全體"],a:0,
+  e:"常以三段式結構呈現：先由男性領唱，接著女性領唱，最後再回到男性，聲部層層堆疊。"},
+];
+
+/* ═══════════ 遊戲邏輯 ═══════════ */
+const QUIZ_SIZE = 10;
+let quiz = [], idx = 0, wrongList = [], answered = false;
+
+function $(id){return document.getElementById(id);}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function show(id){
+  ["screen-start","screen-quiz","screen-win","screen-lose"].forEach(s=>$(s).classList.add("hidden"));
+  $(id).classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function goHome(){show("screen-start");}
+
+function startGame(){
+  quiz = shuffle(BANK).slice(0,QUIZ_SIZE).map(item=>{
+    const opts = shuffle(item.o.map((t,i)=>({t,correct:i===item.a})));
+    return {q:item.q, opts, e:item.e};
+  });
+  idx = 0; wrongList = [];
+  const track = $("track");
+  track.innerHTML = "";
+  for(let i=0;i<QUIZ_SIZE;i++){
+    const d = document.createElement("div");
+    d.className = "dmk"; d.id = "dmk"+i;
+    track.appendChild(d);
+  }
+  show("screen-quiz");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered = false;
+  const item = quiz[idx];
+  $("qnum").textContent = `第 ${idx+1} 題 / ${QUIZ_SIZE}`;
+  $("qtext").textContent = item.q;
+  $("feedback").className = "feedback";
+  $("feedback").innerHTML = "";
+  $("nextBtn").classList.add("hidden");
+  const box = $("opts");
+  box.innerHTML = "";
+  const labels = ["A","B","C","D"];
+  item.opts.forEach((op,i)=>{
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<span class="tag"><span>${labels[i]}</span></span><span>${op.t}</span>`;
+    b.onclick = ()=>answer(i, b);
+    box.appendChild(b);
+  });
+}
+
+function answer(i, btnEl){
+  if(answered) return;
+  answered = true;
+  const item = quiz[idx];
+  const buttons = [...$("opts").children];
+  buttons.forEach(b=>b.disabled = true);
+  const correctIdx = item.opts.findIndex(o=>o.correct);
+  buttons[correctIdx].classList.add("correct");
+  const good = item.opts[i].correct;
+  const fb = $("feedback");
+  if(good){
+    $("dmk"+idx).classList.add("ok");
+    fb.className = "feedback show good";
+    fb.innerHTML = `✅ <b>答對了！</b>　${item.e}`;
+  }else{
+    btnEl.classList.add("wrong");
+    $("dmk"+idx).classList.add("bad");
+    wrongList.push({q:item.q, correct:item.opts[correctIdx].t, e:item.e});
+    fb.className = "feedback show bad";
+    fb.innerHTML = `❌ <b>答錯了。</b>正確答案：<b>${item.opts[correctIdx].t}</b><br>${item.e}`;
+  }
+  $("nextBtn").classList.remove("hidden");
+  $("nextBtn").textContent = (idx === QUIZ_SIZE-1) ? "看試煉結果 ▶" : "下一題 ▶";
+}
+
+function nextQuestion(){
+  idx++;
+  if(idx < QUIZ_SIZE){ renderQuestion(); }
+  else{ finish(); }
+}
+
+function finish(){
+  const right = QUIZ_SIZE - wrongList.length;
+  if(wrongList.length === 0){
+    $("win-score").innerHTML = `本次成績：<b style="color:#f0c419">${QUIZ_SIZE} / ${QUIZ_SIZE}　滿分！</b>`;
+    buildRing();
+    show("screen-win");
+  }else{
+    $("lose-score").innerHTML = `本次成績：<b style="color:#f0c419">${right} / ${QUIZ_SIZE}</b>　（答錯 ${wrongList.length} 題）`;
+    const rv = $("review");
+    rv.innerHTML = `<h3>🌿 祖靈的啟示（答錯題目的解析）</h3>` + wrongList.map(w=>
+      `<div class="item"><div class="q">Q：${w.q}</div><div class="a">正解：${w.correct}</div><div>${w.e}</div></div>`
+    ).join("");
+    show("screen-lose");
+  }
+}
+
+/* 過關畫面：圖騰環上的菱形紋 */
+function buildRing(){
+  const g = $("ringDiamonds");
+  if(g.childNodes.length) return;
+  const cx=210, cy=210, r=180, n=28;
+  let html = "";
+  for(let k=0;k<n;k++){
+    const ang = (k/n)*Math.PI*2;
+    const x = cx + r*Math.cos(ang), y = cy + r*Math.sin(ang);
+    const deg = ang*180/Math.PI + 45;
+    const col = k%2 ? "#c0392b" : "#f0c419";
+    html += `<rect x="${(x-6).toFixed(1)}" y="${(y-6).toFixed(1)}" width="12" height="12" fill="${col}" transform="rotate(${deg.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+  }
+  g.innerHTML = html;
+}
+</script>
+</body>
+</html>
